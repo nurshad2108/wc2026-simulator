@@ -1,0 +1,426 @@
+import { useState, useEffect } from "react";
+
+const FIXTURES = [
+  // Group A
+  { date: "Jun 12", match: "Mexico vs South Africa", group: "A", time: "01:00 AM" },
+  { date: "Jun 12", match: "Korea Republic vs Czechia", group: "A", time: "08:00 AM" },
+  { date: "Jun 18", match: "Czechia vs South Africa", group: "A", time: "10:00 PM" },
+  { date: "Jun 19", match: "Mexico vs Korea Republic", group: "A", time: "07:00 AM" },
+  { date: "Jun 25", match: "Czechia vs Mexico", group: "A", time: "07:00 AM" },
+  { date: "Jun 25", match: "South Africa vs Korea Republic", group: "A", time: "07:00 AM" },
+  // Group B
+  { date: "Jun 13", match: "Canada vs Bosnia & Herzegovina", group: "B", time: "01:00 AM" },
+  { date: "Jun 14", match: "Qatar vs Switzerland", group: "B", time: "01:00 AM" },
+  { date: "Jun 19", match: "Switzerland vs Bosnia & Herzegovina", group: "B", time: "01:00 AM" },
+  { date: "Jun 19", match: "Canada vs Qatar", group: "B", time: "04:00 AM" },
+  { date: "Jun 25", match: "Switzerland vs Canada", group: "B", time: "01:00 AM" },
+  { date: "Jun 25", match: "Bosnia & Herzegovina vs Qatar", group: "B", time: "01:00 AM" },
+  // Group C
+  { date: "Jun 14", match: "Brazil vs Morocco", group: "C", time: "04:00 AM" },
+  { date: "Jun 14", match: "Haiti vs Scotland", group: "C", time: "07:00 AM" },
+  { date: "Jun 20", match: "Scotland vs Morocco", group: "C", time: "04:00 AM" },
+  { date: "Jun 20", match: "Brazil vs Haiti", group: "C", time: "06:30 AM" },
+  { date: "Jun 25", match: "Scotland vs Brazil", group: "C", time: "04:00 AM" },
+  { date: "Jun 25", match: "Morocco vs Haiti", group: "C", time: "04:00 AM" },
+  // Group D
+  { date: "Jun 13", match: "USA vs Paraguay", group: "D", time: "07:00 AM" },
+  { date: "Jun 14", match: "Australia vs Türkiye", group: "D", time: "10:00 AM" },
+  { date: "Jun 20", match: "USA vs Australia", group: "D", time: "01:00 AM" },
+  { date: "Jun 20", match: "Türkiye vs Paraguay", group: "D", time: "09:00 AM" },
+  { date: "Jun 26", match: "Türkiye vs USA", group: "D", time: "08:00 AM" },
+  { date: "Jun 26", match: "Paraguay vs Australia", group: "D", time: "08:00 AM" },
+  // Group E
+  { date: "Jun 14", match: "Germany vs Curaçao", group: "E", time: "11:00 PM" },
+  { date: "Jun 15", match: "Ivory Coast vs Ecuador", group: "E", time: "05:00 AM" },
+  { date: "Jun 21", match: "Germany vs Ivory Coast", group: "E", time: "02:00 AM" },
+  { date: "Jun 21", match: "Ecuador vs Curaçao", group: "E", time: "06:00 AM" },
+  { date: "Jun 26", match: "Curaçao vs Ivory Coast", group: "E", time: "02:00 AM" },
+  { date: "Jun 26", match: "Ecuador vs Germany", group: "E", time: "02:00 AM" },
+  // Group F
+  { date: "Jun 15", match: "Netherlands vs Japan", group: "F", time: "02:00 AM" },
+  { date: "Jun 15", match: "Sweden vs Tunisia", group: "F", time: "08:00 AM" },
+  { date: "Jun 20", match: "Netherlands vs Sweden", group: "F", time: "11:00 PM" },
+  { date: "Jun 21", match: "Tunisia vs Japan", group: "F", time: "10:00 AM" },
+  { date: "Jun 26", match: "Japan vs Sweden", group: "F", time: "05:00 AM" },
+  { date: "Jun 26", match: "Tunisia vs Netherlands", group: "F", time: "05:00 AM" },
+  // Group G
+  { date: "Jun 16", match: "Belgium vs Egypt", group: "G", time: "01:00 AM" },
+  { date: "Jun 16", match: "Iran vs New Zealand", group: "G", time: "07:00 AM" },
+  { date: "Jun 22", match: "Belgium vs Iran", group: "G", time: "01:00 AM" },
+  { date: "Jun 22", match: "New Zealand vs Egypt", group: "G", time: "07:00 AM" },
+  { date: "Jun 27", match: "Egypt vs Iran", group: "G", time: "09:00 AM" },
+  { date: "Jun 27", match: "New Zealand vs Belgium", group: "G", time: "09:00 AM" },
+  // Group H
+  { date: "Jun 15", match: "Spain vs Cabo Verde", group: "H", time: "10:00 PM" },
+  { date: "Jun 16", match: "Saudi Arabia vs Uruguay", group: "H", time: "04:00 AM" },
+  { date: "Jun 21", match: "Spain vs Saudi Arabia", group: "H", time: "10:00 PM" },
+  { date: "Jun 22", match: "Uruguay vs Cabo Verde", group: "H", time: "04:00 AM" },
+  { date: "Jun 27", match: "Cabo Verde vs Saudi Arabia", group: "H", time: "06:00 AM" },
+  { date: "Jun 27", match: "Uruguay vs Spain", group: "H", time: "06:00 AM" },
+  // Group I
+  { date: "Jun 17", match: "France vs Senegal", group: "I", time: "01:00 AM" },
+  { date: "Jun 17", match: "Iraq vs Norway", group: "I", time: "04:00 AM" },
+  { date: "Jun 23", match: "France vs Iraq", group: "I", time: "03:00 AM" },
+  { date: "Jun 23", match: "Norway vs Senegal", group: "I", time: "06:00 AM" },
+  { date: "Jun 27", match: "Norway vs France", group: "I", time: "01:00 AM" },
+  { date: "Jun 27", match: "Senegal vs Iraq", group: "I", time: "01:00 AM" },
+  // Group J
+  { date: "Jun 17", match: "Argentina vs Algeria", group: "J", time: "07:00 AM" },
+  { date: "Jun 17", match: "Austria vs Jordan", group: "J", time: "10:00 AM" },
+  { date: "Jun 22", match: "Argentina vs Austria", group: "J", time: "11:00 PM" },
+  { date: "Jun 23", match: "Jordan vs Algeria", group: "J", time: "09:00 AM" },
+  { date: "Jun 28", match: "Algeria vs Austria", group: "J", time: "08:00 AM" },
+  { date: "Jun 28", match: "Jordan vs Argentina", group: "J", time: "08:00 AM" },
+  // Group K
+  { date: "Jun 17", match: "Portugal vs Congo", group: "K", time: "11:00 PM" },
+  { date: "Jun 18", match: "Uzbekistan vs Colombia", group: "K", time: "08:00 AM" },
+  { date: "Jun 23", match: "Portugal vs Uzbekistan", group: "K", time: "11:00 PM" },
+  { date: "Jun 24", match: "Colombia vs Congo", group: "K", time: "08:00 AM" },
+  { date: "Jun 28", match: "Colombia vs Portugal", group: "K", time: "05:30 AM" },
+  { date: "Jun 28", match: "Congo vs Uzbekistan", group: "K", time: "05:30 AM" },
+  // Group L
+  { date: "Jun 18", match: "England vs Croatia", group: "L", time: "02:00 AM" },
+  { date: "Jun 18", match: "Ghana vs Panama", group: "L", time: "05:00 AM" },
+  { date: "Jun 24", match: "England vs Ghana", group: "L", time: "02:00 AM" },
+  { date: "Jun 24", match: "Panama vs Croatia", group: "L", time: "05:00 AM" },
+  { date: "Jun 28", match: "Panama vs England", group: "L", time: "03:00 AM" },
+  { date: "Jun 28", match: "Croatia vs Ghana", group: "L", time: "03:00 AM" },
+];
+
+// Elo-based ratings (approximate, based on recent form)
+const ELO = {
+  "Brazil": 2083, "France": 2005, "England": 1990, "Argentina": 2141,
+  "Spain": 1985, "Germany": 1988, "Portugal": 1972, "Netherlands": 1979,
+  "Belgium": 1931, "Uruguay": 1920, "Colombia": 1884, "Mexico": 1872,
+  "USA": 1856, "Morocco": 1869, "Japan": 1877, "Senegal": 1850,
+  "Norway": 1845, "Sweden": 1840, "Korea Republic": 1821, "Australia": 1815,
+  "Switzerland": 1879, "Croatia": 1869, "Türkiye": 1843, "Austria": 1830,
+  "Denmark": 1875, "Ecuador": 1795, "Iran": 1780, "Saudi Arabia": 1755,
+  "Canada": 1823, "Ivory Coast": 1798, "South Africa": 1710, "Ghana": 1760,
+  "Tunisia": 1745, "Egypt": 1750, "Serbia": 1820, "Poland": 1805,
+  "Scotland": 1780, "Czech Republic": 1800, "Czechia": 1800,
+  "Algeria": 1770, "Jordan": 1690, "Iraq": 1710, "Congo": 1670,
+  "Uzbekistan": 1700, "Qatar": 1720, "Haiti": 1620, "Cabo Verde": 1680,
+  "Panama": 1700, "Paraguay": 1760, "New Zealand": 1660, "Curaçao": 1620,
+  "Bosnia & Herzegovina": 1750, "South Korea": 1821,
+  "Bosnia": 1750,
+};
+
+function getElo(name) {
+  return ELO[name] || 1720;
+}
+
+function parseTeams(match) {
+  const parts = match.split(" vs ");
+  return [parts[0].trim(), parts.slice(1).join(" vs ").trim()];
+}
+
+function simulateMatch(teamA, teamB) {
+  const eloA = getElo(teamA);
+  const eloB = getElo(teamB);
+  const diff = eloA - eloB;
+  // Expected score from Elo
+  const expA = 1 / (1 + Math.pow(10, -diff / 400));
+  // Add stochastic noise
+  const noise = (Math.random() - 0.5) * 0.3;
+  const adjA = Math.max(0.05, Math.min(0.95, expA + noise));
+
+  const rand = Math.random();
+  let winner, loser, winProb, drawProb;
+
+  // Draw probability peaks near 50/50 matchups
+  const drawBase = 0.26 - Math.abs(diff) * 0.0003;
+  drawProb = Math.max(0.10, Math.min(0.32, drawBase));
+
+  const remainProb = 1 - drawProb;
+  const pA = adjA * remainProb;
+  // const pB = (1 - adjA) * remainProb; // unused
+
+  if (rand < pA) {
+    winner = teamA; loser = teamB; winProb = Math.round(pA * 100);
+  } else if (rand < pA + drawProb) {
+    winner = null; loser = null; winProb = Math.round(drawProb * 100);
+  } else {
+    winner = teamB; loser = teamA; winProb = Math.round((1 - pA - drawProb) * 100);
+  }
+
+  // Score
+  const avgGoals = 2.6;
+  const goalsA = Math.round(Math.random() * avgGoals * (winner === teamA ? 1.4 : winner === null ? 1.0 : 0.7));
+  const goalsB = winner === null
+    ? goalsA
+    : winner === teamB
+      ? Math.round(Math.random() * avgGoals * 1.4)
+      : Math.round(Math.random() * avgGoals * 0.7);
+
+  return { winner, loser, drawProb: Math.round(drawProb * 100), score: `${goalsA} - ${goalsB}`, winProb, eloA, eloB };
+}
+
+const GROUP_COLORS = {
+  A: "#e63946", B: "#457b9d", C: "#2a9d8f", D: "#e9c46a",
+  E: "#f4a261", F: "#a8dadc", G: "#6d6875", H: "#b5838d",
+  I: "#80b918", J: "#0077b6", K: "#f72585", L: "#4cc9f0"
+};
+
+export default function App() {
+  const [results, setResults] = useState({});
+  const [simulating, setSimulating] = useState(false);
+  const [simDone, setSimDone] = useState(false);
+  const [selectedGroup, setSelectedGroup] = useState("ALL");
+  const [progress, setProgress] = useState(0);
+
+  const groups = ["ALL", ...Array.from(new Set(FIXTURES.map(f => f.group))).sort()];
+
+  async function runSimulation() {
+    setSimulating(true);
+    setSimDone(false);
+    setResults({});
+    setProgress(0);
+
+    const newResults = {};
+    for (let i = 0; i < FIXTURES.length; i++) {
+      const f = FIXTURES[i];
+      const [teamA, teamB] = parseTeams(f.match);
+      newResults[f.match + f.date] = simulateMatch(teamA, teamB);
+      setProgress(Math.round(((i + 1) / FIXTURES.length) * 100));
+      await new Promise(r => setTimeout(r, 18));
+    }
+    setResults(newResults);
+    setSimulating(false);
+    setSimDone(true);
+  }
+
+  const filteredFixtures = selectedGroup === "ALL"
+    ? FIXTURES
+    : FIXTURES.filter(f => f.group === selectedGroup);
+
+  return (
+    <div style={{
+      minHeight: "100vh",
+      background: "linear-gradient(135deg, #0d0d1a 0%, #1a1a2e 50%, #16213e 100%)",
+      fontFamily: "'Segoe UI', system-ui, sans-serif",
+      color: "#e8eaf0",
+      padding: "0 0 60px 0"
+    }}>
+      {/* Header */}
+      <div style={{
+        background: "linear-gradient(90deg, #c8a84b 0%, #e8c96e 40%, #c8a84b 100%)",
+        padding: "28px 24px 20px",
+        textAlign: "center",
+        position: "relative",
+        overflow: "hidden"
+      }}>
+        <div style={{ fontSize: 11, letterSpacing: 4, color: "#1a1a2e", fontWeight: 700, textTransform: "uppercase", marginBottom: 4 }}>
+          FIFA World Cup
+        </div>
+        <div style={{ fontSize: 32, fontWeight: 900, color: "#0d0d1a", letterSpacing: -1, lineHeight: 1 }}>
+          2026 · Group Stage
+        </div>
+        <div style={{ fontSize: 12, color: "#3a3a5c", marginTop: 6, fontWeight: 600 }}>
+          Elo-Powered Match Simulation · 72 Fixtures
+        </div>
+      </div>
+
+      {/* Controls */}
+      <div style={{ padding: "20px 16px 0", maxWidth: 900, margin: "0 auto" }}>
+        <button
+          onClick={runSimulation}
+          disabled={simulating}
+          style={{
+            width: "100%",
+            padding: "14px",
+            background: simulating
+              ? "rgba(200,168,75,0.3)"
+              : "linear-gradient(90deg, #c8a84b, #e8c96e)",
+            border: "none",
+            borderRadius: 10,
+            fontSize: 15,
+            fontWeight: 800,
+            color: simulating ? "#c8a84b" : "#0d0d1a",
+            cursor: simulating ? "not-allowed" : "pointer",
+            letterSpacing: 1,
+            textTransform: "uppercase",
+            transition: "all 0.2s",
+          }}
+        >
+          {simulating
+            ? `⚽ Simulating... ${progress}%`
+            : simDone
+              ? "🔄 Re-Simulate All Matches"
+              : "▶ Run Simulation"}
+        </button>
+
+        {simulating && (
+          <div style={{ marginTop: 8, background: "rgba(255,255,255,0.08)", borderRadius: 6, overflow: "hidden", height: 6 }}>
+            <div style={{
+              height: "100%",
+              width: `${progress}%`,
+              background: "linear-gradient(90deg, #c8a84b, #e8c96e)",
+              transition: "width 0.1s",
+              borderRadius: 6
+            }} />
+          </div>
+        )}
+
+        {/* Group Filter */}
+        {simDone && (
+          <div style={{ marginTop: 16, display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {groups.map(g => (
+              <button key={g} onClick={() => setSelectedGroup(g)} style={{
+                padding: "5px 12px",
+                borderRadius: 20,
+                border: "2px solid",
+                borderColor: selectedGroup === g ? "#c8a84b" : "rgba(255,255,255,0.15)",
+                background: selectedGroup === g ? "#c8a84b" : "transparent",
+                color: selectedGroup === g ? "#0d0d1a" : "#aaa",
+                fontSize: 12,
+                fontWeight: 700,
+                cursor: "pointer",
+                transition: "all 0.15s"
+              }}>
+                {g === "ALL" ? "All Groups" : `Group ${g}`}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Results */}
+      {!simDone && !simulating && (
+        <div style={{ textAlign: "center", padding: "60px 24px", color: "rgba(255,255,255,0.3)", fontSize: 14 }}>
+          Press the button above to simulate all 72 group stage matches using Elo ratings
+        </div>
+      )}
+
+      {simDone && (
+        <div style={{ padding: "20px 16px 0", maxWidth: 900, margin: "0 auto" }}>
+          {groups.filter(g => g !== "ALL" && (selectedGroup === "ALL" || selectedGroup === g)).map(group => {
+            const groupFixtures = filteredFixtures.filter(f => f.group === group);
+            if (groupFixtures.length === 0) return null;
+            const accent = GROUP_COLORS[group];
+
+            return (
+              <div key={group} style={{ marginBottom: 28 }}>
+                <div style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 10,
+                  marginBottom: 12
+                }}>
+                  <div style={{
+                    width: 36, height: 36,
+                    borderRadius: "50%",
+                    background: accent,
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    fontSize: 14, fontWeight: 900, color: "#fff"
+                  }}>{group}</div>
+                  <div style={{ fontSize: 16, fontWeight: 800, color: "#e8eaf0", letterSpacing: 1 }}>
+                    GROUP {group}
+                  </div>
+                  <div style={{ flex: 1, height: 1, background: `${accent}44` }} />
+                </div>
+
+                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  {groupFixtures.map((f, idx) => {
+                    const key = f.match + f.date;
+                    const res = results[key];
+                    const [teamA, teamB] = parseTeams(f.match);
+
+                    return (
+                      <div key={idx} style={{
+                        background: "rgba(255,255,255,0.04)",
+                        border: "1px solid rgba(255,255,255,0.08)",
+                        borderRadius: 10,
+                        padding: "12px 14px",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 10,
+                        flexWrap: "wrap"
+                      }}>
+                        {/* Date */}
+                        <div style={{ fontSize: 10, color: "#888", minWidth: 44, textAlign: "center" }}>
+                          {f.date}<br />
+                          <span style={{ color: "#666" }}>{f.time}</span>
+                        </div>
+
+                        {/* Team A */}
+                        <div style={{
+                          flex: 1, minWidth: 80, textAlign: "right",
+                          fontWeight: res?.winner === teamA ? 800 : 400,
+                          color: res?.winner === teamA ? "#e8c96e" : res?.winner === teamB ? "#777" : "#aaa",
+                          fontSize: 13
+                        }}>
+                          {teamA}
+                          {res?.winner === teamA && <span style={{ marginLeft: 4 }}>🏆</span>}
+                        </div>
+
+                        {/* Score */}
+                        <div style={{
+                          width: 64, textAlign: "center",
+                          background: res ? "rgba(200,168,75,0.12)" : "rgba(255,255,255,0.06)",
+                          borderRadius: 6, padding: "4px 6px",
+                          fontSize: res ? 14 : 11,
+                          fontWeight: 800,
+                          color: res ? "#e8c96e" : "#555",
+                          letterSpacing: 1,
+                          flexShrink: 0
+                        }}>
+                          {res ? res.score : "vs"}
+                          {res?.winner === null && <div style={{ fontSize: 9, color: "#888", fontWeight: 400 }}>Draw</div>}
+                        </div>
+
+                        {/* Team B */}
+                        <div style={{
+                          flex: 1, minWidth: 80,
+                          fontWeight: res?.winner === teamB ? 800 : 400,
+                          color: res?.winner === teamB ? "#e8c96e" : res?.winner === teamA ? "#777" : "#aaa",
+                          fontSize: 13
+                        }}>
+                          {res?.winner === teamB && <span style={{ marginRight: 4 }}>🏆</span>}
+                          {teamB}
+                        </div>
+
+                        {/* Win % pill */}
+                        {res && (
+                          <div style={{
+                            fontSize: 10,
+                            color: "#666",
+                            minWidth: 100,
+                            textAlign: "right",
+                            flexShrink: 0
+                          }}>
+                            <span style={{ color: res.winner === teamA ? "#e8c96e" : "#555" }}>
+                              {Math.round(res.eloA > res.eloB
+                                ? 100 - res.drawProb - Math.round((1 - (1 / (1 + Math.pow(10, -(res.eloA - res.eloB) / 400)))) * (100 - res.drawProb))
+                                : Math.round((1 / (1 + Math.pow(10, -(res.eloA - res.eloB) / 400))) * (100 - res.drawProb)))}%
+                            </span>
+                            {" · "}
+                            <span style={{ color: "#555" }}>{res.drawProb}%</span>
+                            {" · "}
+                            <span style={{ color: res.winner === teamB ? "#e8c96e" : "#555" }}>
+                              {Math.round(res.eloB > res.eloA
+                                ? 100 - res.drawProb - Math.round((1 - (1 / (1 + Math.pow(10, -(res.eloB - res.eloA) / 400)))) * (100 - res.drawProb))
+                                : Math.round((1 / (1 + Math.pow(10, -(res.eloB - res.eloA) / 400))) * (100 - res.drawProb)))}%
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+
+          {/* Summary Stats */}
+          <div style={{
+            marginTop: 20,
+            background: "rgba(200,168,75,0.08)",
+            border: "1px solid rgba(200,168,75,0.2)",
+            borderRadius: 10,
+            padding: "16px",
+            fontSize: 12,
+            color: "#888"
+          }}>
+            <div style={{ color: "#c8a84b", fontWeight: 700, marginBottom: 6, fontSize: 13 }}>📊 Simulation Notes</div>
+            Based on Elo ratings + stochastic noise. Win probabilities via the standard El
